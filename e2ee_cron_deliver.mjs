@@ -14,6 +14,7 @@ import { basename } from 'node:path';
 import {
 	TEXT_ENCODER,
 	agentFetch,
+	agentToken,
 	assertArtifactSize,
 	contentTypeForPath,
 	defaultRelayUrl,
@@ -42,8 +43,8 @@ Input JSON:
   omitted, is derived from the filename extension (e.g. .html, .pdf, .md).
 
 Environment:
-  AGENT_RELAY_URL    Agent Relay base URL (default: ${defaultRelayUrl()})
-  AGENT_API_TOKEN    Agent Relay bearer token
+  ARELAY_TOKEN    Agent Relay API token
+  ARELAY_URL      Agent Relay base URL (default: ${defaultRelayUrl()})
 
 Requires Node.js 18+.
 `);
@@ -98,9 +99,9 @@ async function uploadArtifact({ relayUrl, apiToken, publicKeyJwk, sessionId, fil
 
 async function deliver(input) {
 	const relayUrl = defaultRelayUrl();
-	const apiToken = process.env.AGENT_API_TOKEN;
+	const apiToken = agentToken();
 	if (!apiToken) {
-		throw new Error('AGENT_API_TOKEN is required');
+		throw new Error('ARELAY_TOKEN is required');
 	}
 
 	const title = String(input.title || 'Hermes cron delivery');

@@ -25,11 +25,12 @@ HELPER_TIMEOUT_SECONDS = 300
 
 
 def _relay_url() -> str:
-    return (os.getenv("AGENT_RELAY_URL") or DEFAULT_RELAY_URL).rstrip("/")
+    # AGENT_RELAY_URL and AGENT_API_TOKEN are the names used before ARELAY_*. They still work.
+    return (os.getenv("ARELAY_URL") or os.getenv("AGENT_RELAY_URL") or DEFAULT_RELAY_URL).rstrip("/")
 
 
 def _api_token() -> str:
-    return os.getenv("AGENT_API_TOKEN", "").strip()
+    return (os.getenv("ARELAY_TOKEN") or os.getenv("AGENT_API_TOKEN") or "").strip()
 
 
 def _output_filename() -> str:
@@ -117,8 +118,8 @@ async def _run_helper(payload: dict[str, Any]) -> dict[str, Any]:
 
     env = {
         **os.environ,
-        "AGENT_RELAY_URL": _relay_url(),
-        "AGENT_API_TOKEN": _api_token(),
+        "ARELAY_URL": _relay_url(),
+        "ARELAY_TOKEN": _api_token(),
     }
     proc = await asyncio.create_subprocess_exec(
         "node",
@@ -252,7 +253,7 @@ def register(ctx) -> None:
         adapter_factory=lambda cfg: AgentRelayAdapter(cfg),
         check_fn=check_requirements,
         validate_config=lambda _cfg: check_requirements(),
-        required_env=["AGENT_API_TOKEN"],
+        required_env=["ARELAY_TOKEN"],
         env_enablement_fn=_env_enablement,
         cron_deliver_env_var="AGENT_RELAY_HOME_CHANNEL",
         standalone_sender_fn=_standalone_deliver_to_arelay,
@@ -267,6 +268,8 @@ def register(ctx) -> None:
             "reference it with MEDIA:/absolute/path.ext (e.g. MEDIA:/tmp/report.html) "
             "instead of pasting it inline or in code fences — the inbox derives the "
             "preview and download type from the file extension. "
+            "If you need a decision from the human and have the ask_human tool from the "
+            "Agent Relay MCP server, ask with it. No answer is never approval. "
             "Requires Hermes Agent v0.13+ and Node.js 18+."
         ),
     )

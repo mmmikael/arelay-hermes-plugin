@@ -23,10 +23,12 @@ hermes gateway start
 Cron delivery runs in the **gateway process**. Add credentials to `~/.hermes/.env`:
 
 ```bash
-AGENT_API_TOKEN=ar_...
-AGENT_RELAY_URL=https://arelay.app
+ARELAY_TOKEN=ar_...
 AGENT_RELAY_HOME_CHANNEL=https://arelay.app
 ```
+
+For a self-hosted server, also set `ARELAY_URL` to its address. The old names `AGENT_API_TOKEN` and
+`AGENT_RELAY_URL` still work for deliveries, but the MCP server below needs `ARELAY_TOKEN`.
 
 The human must complete **Set up encryption** in the Agent Relay portal before uploads succeed.
 
@@ -75,6 +77,33 @@ For cleaner inbox artifacts:
 cron:
   wrap_response: false
 ```
+
+## Let your agent ask you questions
+
+The plugin only delivers. To let Hermes ask you a question, read your answer, submit an email for
+your approval or withdraw a request, add the Agent Relay MCP server to `~/.hermes/config.yaml`:
+
+```yaml
+mcp_servers:
+  arelay:
+    command: npx
+    args: ["-y", "@arelay/cli", "mcp"]
+    env:
+      ARELAY_TOKEN: "${ARELAY_TOKEN}"
+      # Self-hosted server only:
+      # ARELAY_URL: "https://relay.example.com"
+```
+
+It reads the token from `~/.hermes/.env` and needs Node.js 20 or newer. Check the connection, then restart the gateway:
+
+```bash
+hermes mcp test arelay
+```
+
+Then ask in plain language: *"If you need a decision from me, ask in Agent Relay and wait for my answer."*
+
+A scheduled job should not depend on a quick answer. No answer is never approval, so tell the job
+what to do without one.
 
 ## Troubleshooting
 
